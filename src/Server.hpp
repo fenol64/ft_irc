@@ -46,11 +46,13 @@ public:
 	User *get_user_by_nickname(std::string &nickname);
 	User *get_user_by_fd(int fd);
 	void send_message(int target_fd, std::string message);
-	
+
 	// Channel management
 	Channel* create_channel(const std::string& channel_name);
+	Channel* create_channel(const std::string& channel_name, const std::string& password);
 	Channel* get_channel(const std::string& channel_name);
 	bool join_channel(User* user, const std::string& channel_name);
+	bool join_channel(User* user, const std::string& channel_name, const std::string& password);
 	bool part_channel(User* user, const std::string& channel_name);
 
 };
