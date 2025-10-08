@@ -15,6 +15,7 @@ public:
 	std::string realname;
 	std::string prefix;
 	bool is_registered;
+    std::string ip_addr;
 	bool is_authenticated;
 	int fd;
 	bool is_in_channel;
