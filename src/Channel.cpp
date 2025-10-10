@@ -1,12 +1,12 @@
 #include "Channel.hpp"
 
-Channel::Channel() : name(""), password(""), is_private(false), is_secret(false), invite_only(false) {
+Channel::Channel() : name(""), password(""), is_private(false), is_secret(false), invite_only(false), topic_restricted(false), user_limit(0), topic("") {
 }
 
-Channel::Channel(const std::string& channel_name) : name(channel_name), password(""), is_private(false), is_secret(false), invite_only(false) {
+Channel::Channel(const std::string& channel_name) : name(channel_name), password(""), is_private(false), is_secret(false), invite_only(false), topic_restricted(false), user_limit(0), topic("") {
 }
 
-Channel::Channel(const std::string& channel_name, const std::string& channel_password) : name(channel_name), password(channel_password), is_private(false), is_secret(false), invite_only(false) {
+Channel::Channel(const std::string& channel_name, const std::string& channel_password) : name(channel_name), password(channel_password), is_private(false), is_secret(false), invite_only(false), topic_restricted(false), user_limit(0), topic("") {
 }
 
 Channel::Channel(const Channel& src) {
@@ -18,10 +18,14 @@ Channel& Channel::operator=(const Channel& src) {
         name = src.name;
         users = src.users;
         nick_to_user = src.nick_to_user;
+        operators = src.operators;
         password = src.password;
         is_private = src.is_private;
         is_secret = src.is_secret;
         invite_only = src.invite_only;
+        topic_restricted = src.topic_restricted;
+        user_limit = src.user_limit;
+        topic = src.topic;
     }
     return *this;
 }
@@ -58,9 +62,26 @@ bool Channel::isInviteOnly() const {
     return invite_only;
 }
 
+bool Channel::isTopicRestricted() const {
+    return topic_restricted;
+}
+
+size_t Channel::getUserLimit() const {
+    return user_limit;
+}
+
+const std::string& Channel::getTopic() const {
+    return topic;
+}
+
 // User management
 bool Channel::addUser(User* user) {
     if (!user || hasUser(user)) {
+        return false;
+    }
+
+    // Check user limit
+    if (!canJoin()) {
         return false;
     }
 
@@ -78,6 +99,11 @@ bool Channel::addUser(User* user) {
 
 bool Channel::addUser(User* user, const std::string& provided_password) {
     if (!user || hasUser(user)) {
+        return false;
+    }
+
+    // Check user limit
+    if (!canJoin()) {
         return false;
     }
 
@@ -152,6 +178,10 @@ std::string Channel::getUsersListString() const {
         if (!result.empty()) {
             result += " ";
         }
+        // Add @ prefix for operators
+        if (isOperator(*it)) {
+            result += "@";
+        }
         result += (*it)->nickname;
     }
     return result;
@@ -187,4 +217,57 @@ void Channel::setSecret(bool secret_mode) {
 
 void Channel::setInviteOnly(bool invite_mode) {
     invite_only = invite_mode;
+}
+
+void Channel::setTopicRestricted(bool topic_mode) {
+    topic_restricted = topic_mode;
+}
+
+void Channel::setUserLimit(size_t limit) {
+    user_limit = limit;
+}
+
+void Channel::removeUserLimit() {
+    user_limit = 0;
+}
+
+void Channel::setTopic(const std::string& new_topic) {
+    topic = new_topic;
+}
+
+bool Channel::canJoin() const {
+    if (user_limit == 0) {
+        return true; // No limit set
+    }
+    return users.size() < user_limit;
+}
+
+bool Channel::canSetTopic(User* user) const {
+    if (!topic_restricted) {
+        return true; // Anyone can set topic
+    }
+    return isOperator(user); // Only operators can set topic when restricted
+}
+
+bool Channel::addOperator(User* user) {
+    if (!user || isOperator(user)) {
+        return false;
+    }
+    operators[user->nickname] = user;
+    return true;
+}
+
+bool Channel::removeOperator(User* user) {
+    if (!user || !isOperator(user)) {
+        return false;
+    }
+    operators.erase(user->nickname);
+    return true;
+}
+
+bool Channel::isOperator(User* user) const {
+    if (!user) {
+        return false;
+    }
+    return operators.find(user->nickname) != operators.end();
 }

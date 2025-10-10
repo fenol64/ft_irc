@@ -348,57 +348,158 @@ void Server::proccess_message(char *buffer, User *user){
 				return;
 			}
 
+			// Check if user is in the channel
+			if (!channel->hasUser(user)) {
+				std::string error_msg = "442 " + user->nickname + " " + target + " :You're not on that channel";
+				this->send_message(user->fd, error_msg);
+				return;
+			}
+
 			// Se não há mais parâmetros, mostrar modes atuais
 			if (msg.params.size() == 1) {
 				std::string modes = "+";
-				if (channel->isPrivate()) modes += "p";
-				if (channel->isSecret()) modes += "s";
 				if (channel->isInviteOnly()) modes += "i";
+				if (channel->isTopicRestricted()) modes += "t";
 				if (channel->hasPassword()) modes += "k";
+				if (channel->getUserLimit() > 0) modes += "l";
 
-				std::string mode_msg = "324 " + user->nickname + " " + target + " " + modes + "";
+				std::string mode_params = "";
+				if (channel->hasPassword()) mode_params += " *"; // Don't reveal actual password
+				if (channel->getUserLimit() > 0) mode_params += " " + numToString(channel->getUserLimit());
+
+				std::string mode_msg = "324 " + user->nickname + " " + target + " " + modes + mode_params;
 				this->send_message(user->fd, mode_msg);
+				return;
+			}
+
+			// Check if user is operator for mode changes
+			if (!channel->isOperator(user)) {
+				std::string error_msg = "482 " + user->nickname + " " + target + " :You're not channel operator";
+				this->send_message(user->fd, error_msg);
 				return;
 			}
 
 			// Processar mudanças de modo
 			std::string mode_change = msg.params[1];
 			bool adding = true;
+			size_t param_index = 2;
+			std::string confirmed_modes = "";
+			std::string confirmed_params = "";
 
 			for (size_t i = 0; i < mode_change.length(); ++i) {
 				char mode_char = mode_change[i];
 
 				if (mode_char == '+') {
 					adding = true;
+					confirmed_modes += "+";
 				} else if (mode_char == '-') {
 					adding = false;
-				} else if (mode_char == 'p') {
-					channel->setPrivate(adding);
-				} else if (mode_char == 's') {
-					channel->setSecret(adding);
+					confirmed_modes += "-";
 				} else if (mode_char == 'i') {
+					// Invite-only mode
 					channel->setInviteOnly(adding);
+					confirmed_modes += "i";
+				} else if (mode_char == 't') {
+					// Topic restriction mode
+					channel->setTopicRestricted(adding);
+					confirmed_modes += "t";
 				} else if (mode_char == 'k') {
-					if (adding && msg.params.size() >= 3) {
-						// Definir senha
-						channel->setPassword(msg.params[2]);
-					} else if (!adding) {
-						// Remover senha
+					// Channel key (password) mode
+					if (adding) {
+						if (param_index < msg.params.size()) {
+							channel->setPassword(msg.params[param_index]);
+							confirmed_modes += "k";
+							confirmed_params += " " + msg.params[param_index];
+							param_index++;
+						} else {
+							// Not enough parameters
+							std::string error_msg = "461 " + user->nickname + " MODE :Not enough parameters";
+							this->send_message(user->fd, error_msg);
+						}
+					} else {
 						channel->removePassword();
+						confirmed_modes += "k";
 					}
+				} else if (mode_char == 'o') {
+					// Operator privilege mode
+					if (param_index < msg.params.size()) {
+						std::string target_nick = msg.params[param_index];
+						User* target_user = channel->getUserByNick(target_nick);
+						
+						if (target_user) {
+							if (adding) {
+								if (channel->addOperator(target_user)) {
+									confirmed_modes += "o";
+									confirmed_params += " " + target_nick;
+								}
+							} else {
+								if (channel->removeOperator(target_user)) {
+									confirmed_modes += "o";
+									confirmed_params += " " + target_nick;
+								}
+							}
+						} else {
+							std::string error_msg = "401 " + user->nickname + " " + target_nick + " :No such nick/channel";
+							this->send_message(user->fd, error_msg);
+						}
+						param_index++;
+					} else {
+						// Not enough parameters
+						std::string error_msg = "461 " + user->nickname + " MODE :Not enough parameters";
+						this->send_message(user->fd, error_msg);
+					}
+				} else if (mode_char == 'l') {
+					// User limit mode
+					if (adding) {
+						if (param_index < msg.params.size()) {
+							std::string limit_str = msg.params[param_index];
+							// Check if limit is a valid number
+							bool is_valid_number = true;
+							for (size_t j = 0; j < limit_str.length(); ++j) {
+								if (!std::isdigit(limit_str[j])) {
+									is_valid_number = false;
+									break;
+								}
+							}
+							
+							if (is_valid_number && !limit_str.empty()) {
+								size_t limit = std::atoi(limit_str.c_str());
+								if (limit > 0) {
+									channel->setUserLimit(limit);
+									confirmed_modes += "l";
+									confirmed_params += " " + limit_str;
+								}
+							}
+							param_index++;
+						} else {
+							// Not enough parameters
+							std::string error_msg = "461 " + user->nickname + " MODE :Not enough parameters";
+							this->send_message(user->fd, error_msg);
+						}
+					} else {
+						channel->removeUserLimit();
+						confirmed_modes += "l";
+					}
+				} else {
+					// Unknown mode
+					std::string error_msg = "472 " + user->nickname + " " + mode_char + " :is unknown mode char to me";
+					this->send_message(user->fd, error_msg);
 				}
 			}
 
-			// Confirmar mudança de modo para todos no canal
-			std::string mode_msg = ":" + user->prefix + " MODE " + target + " " + mode_change;
-			if (mode_change.find('k') != std::string::npos && adding && msg.params.size() >= 3) {
-				mode_msg += " " + msg.params[2];
-			}
+			// Confirmar mudança de modo para todos no canal (só se houve mudanças)
+			if (!confirmed_modes.empty() && confirmed_modes != "+" && confirmed_modes != "-") {
+				std::string mode_msg = ":" + user->nickname + "!" + user->username + "@" + user->ip_addr + " MODE " + target + " " + confirmed_modes + confirmed_params;
 
-			const std::vector<User*>& users = channel->getUsers();
-			for (std::vector<User*>::const_iterator it = users.begin(); it != users.end(); ++it) {
-				this->send_message((*it)->fd, mode_msg);
+				const std::vector<User*>& users = channel->getUsers();
+				for (std::vector<User*>::const_iterator it = users.begin(); it != users.end(); ++it) {
+					this->send_message((*it)->fd, mode_msg);
+				}
 			}
+		} else {
+			// User mode (not implemented for this project)
+			std::string error_msg = "502 " + user->nickname + " :Cannot change mode for other users";
+			this->send_message(user->fd, error_msg);
 		}
 		return;
 	}
@@ -514,6 +615,7 @@ bool Server::join_channel(User* user, const std::string& channel_name) {
 	Channel* channel = get_channel(channel_name); // NOTE: aqui dava pra fazer channel[channel_name], n precisa iterar pelo mapa.
 	if (!channel) {
 		channel = create_channel(channel_name);
+		channel->addOperator(user); // O primeiro a criar o canal vira operador
 	}
 
 	// Add user to channel
@@ -559,6 +661,7 @@ bool Server::join_channel(User* user, const std::string& channel_name, const std
 		} else {
 			channel = create_channel(channel_name);
 		}
+		channel->addOperator(user); // O primeiro a criar o canal vira operador
 	}
 
 	// Add user to channel with password check
