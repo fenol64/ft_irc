@@ -71,8 +71,7 @@ bool Channel::addUser(User* user) {
 
     users.push_back(user);
     nick_to_user[user->nickname] = user;
-    user->is_in_channel = true;
-    user->channel = name;
+    user->joinChannel(name);
 
     return true;
 }
@@ -89,8 +88,7 @@ bool Channel::addUser(User* user, const std::string& provided_password) {
 
     users.push_back(user);
     nick_to_user[user->nickname] = user;
-    user->is_in_channel = true;
-    user->channel = name;
+    user->joinChannel(name);
 
     return true;
 }bool Channel::removeUser(User* user) {
@@ -110,8 +108,7 @@ bool Channel::addUser(User* user, const std::string& provided_password) {
     nick_to_user.erase(user->nickname);
 
     // Update user status
-    user->is_in_channel = false;
-    user->channel = "";
+    user->leaveChannel(name);
 
     return true;
 }

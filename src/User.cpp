@@ -12,8 +12,7 @@ User::User(const User &src){
 	Logger::warning("user copy constructor");
 	this->random_n = src.random_n;
 	this->username = src.username;
-	this->channel = src.channel;
-	this->is_in_channel = src.is_in_channel;
+	this->channels = src.channels;
 	this->nickname = src.nickname;
 	this->realname = src.realname;
 }
@@ -21,8 +20,7 @@ User &User::operator=(const User &src){
 	Logger::warning("user = operator");
 	this->random_n = src.random_n;
 	this->username = src.username;
-	this->channel = src.channel;
-	this->is_in_channel = src.is_in_channel;
+	this->channels = src.channels;
 	this->nickname = src.nickname;
 	this->realname = src.realname;
 	return *this;
@@ -35,4 +33,21 @@ User::~User(){
 void User::send_message_to_user(User *target_usr, std::string message){
 	std::string final_msg = ":" + this->prefix + " PRIVMSG " + target_usr->nickname + " :" + message + "\r\n";
 	send(target_usr->fd, final_msg.c_str(), final_msg.size(), 0);
+}
+
+// Channel management methods
+bool User::isInChannel(const std::string& channel_name) const {
+	return channels.find(channel_name) != channels.end();
+}
+
+bool User::joinChannel(const std::string& channel_name) {
+	return channels.insert(channel_name).second; // Returns true if inserted (not already present)
+}
+
+bool User::leaveChannel(const std::string& channel_name) {
+	return channels.erase(channel_name) > 0; // Returns true if channel was found and removed
+}
+
+const std::set<std::string>& User::getChannels() const {
+	return channels;
 }

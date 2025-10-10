@@ -196,7 +196,7 @@ void Server::proccess_message(char *buffer, User *user){
 	if (msg.command == "JOIN"){
 		if (msg.params.size() < 1) {
 			// Erro: parâmetro obrigatório faltando
-			std::string error_msg = "461 " + user->nickname + " JOIN :Not enough parameters\r\n";
+			std::string error_msg = "461 " + user->nickname + " JOIN :Not enough parameters";
 			this->send_message(user->fd, error_msg);
 			return;
 		}
@@ -211,7 +211,7 @@ void Server::proccess_message(char *buffer, User *user){
 
 		// Validar nome do canal (deve começar com # ou &)
 		if (channel_name.empty() || (channel_name[0] != '#' && channel_name[0] != '&')) {
-			std::string error_msg = "403 " + user->nickname + " " + channel_name + " :No such channel\r\n";
+			std::string error_msg = "403 " + user->nickname + " " + channel_name + " :No such channel";
 			this->send_message(user->fd, error_msg);
 			return;
 		}
@@ -229,10 +229,10 @@ void Server::proccess_message(char *buffer, User *user){
 			// Verificar se é erro de senha ou canal não existe
 			Channel* channel = this->get_channel(channel_name);
 			if (channel && channel->hasPassword()) {
-				std::string error_msg = "475 " + user->nickname + " " + channel_name + " :Cannot join channel (+k)\r\n";
+				std::string error_msg = "475 " + user->nickname + " " + channel_name + " :Cannot join channel (+k)";
 				this->send_message(user->fd, error_msg);
 			} else {
-				std::string error_msg = "403 " + user->nickname + " " + channel_name + " :No such channel\r\n";
+				std::string error_msg = "403 " + user->nickname + " " + channel_name + " :No such channel";
 				this->send_message(user->fd, error_msg);
 			}
 		}
@@ -241,7 +241,7 @@ void Server::proccess_message(char *buffer, User *user){
 	else if (msg.command == "PART"){
 		if (msg.params.size() < 1) {
 			// Erro: parâmetro obrigatório faltando
-			std::string error_msg = "461 " + user->nickname + " PART :Not enough parameters\r\n";
+			std::string error_msg = "461 " + user->nickname + " PART :Not enough parameters";
 			this->send_message(user->fd, error_msg);
 			return;
 		}
@@ -252,14 +252,14 @@ void Server::proccess_message(char *buffer, User *user){
 			Logger::info("User " + user->nickname + " left channel " + channel_name);
 		} else {
 			// Erro ao fazer part
-			std::string error_msg = "442 " + user->nickname + " " + channel_name + " :You're not on that channel\r\n";
+			std::string error_msg = "442 " + user->nickname + " " + channel_name + " :You're not on that channel";
 			this->send_message(user->fd, error_msg);
 		}
 		return;
 	}
 	else if (msg.command == "PRIVMSG"){
 		if (msg.params.size() < 2) {
-			std::string error_msg = "461 " + user->nickname + " PRIVMSG :Not enough parameters\r\n";
+			std::string error_msg = "461 " + user->nickname + " PRIVMSG :Not enough parameters";
 			this->send_message(user->fd, error_msg);
 			return;
 		}
@@ -271,19 +271,19 @@ void Server::proccess_message(char *buffer, User *user){
 		if (target[0] == '#' || target[0] == '&') {
 			Channel *channel = this->get_channel(target);
 			if (!channel) {
-				std::string error_msg = "403 " + user->nickname + " " + target + " :No such channel\r\n";
+				std::string error_msg = "403 " + user->nickname + " " + target + " :No such channel";
 				this->send_message(user->fd, error_msg);
 				return;
 			}
 
 			if (!channel->hasUser(user)) {
-				std::string error_msg = "404 " + user->nickname + " " + target + " :Cannot send to channel\r\n";
+				std::string error_msg = "404 " + user->nickname + " " + target + " :Cannot send to channel";
 				this->send_message(user->fd, error_msg);
 				return;
 			}
 
 			// Enviar mensagem para todos no canal
-			std::string channel_msg = ":" + user->prefix + " PRIVMSG " + target + " :" + message + "\r\n";
+			std::string channel_msg = ":" + user->prefix + " PRIVMSG " + target + " :" + message;
 			const std::vector<User*>& users = channel->getUsers();
 			for (std::vector<User*>::const_iterator it = users.begin(); it != users.end(); ++it) {
 				if (*it != user) { // Não enviar para o próprio usuário
@@ -294,7 +294,7 @@ void Server::proccess_message(char *buffer, User *user){
 			// Mensagem para usuário específico
 			User *target_usr = this->get_user_by_nickname(target);
 			if (!target_usr){
-				std::string error_msg = "401 " + user->nickname + " " + target + " :No such nick/channel\r\n";
+				std::string error_msg = "401 " + user->nickname + " " + target + " :No such nick/channel";
 				this->send_message(user->fd, error_msg);
 				return;
 			}
@@ -305,7 +305,7 @@ void Server::proccess_message(char *buffer, User *user){
 	else if (msg.command == "NAMES"){
 		if (msg.params.size() < 1) {
 			// Se não especificar canal, listar todos (implementação básica)
-			std::string error_msg = "461 " + user->nickname + " NAMES :Not enough parameters\r\n";
+			std::string error_msg = "461 " + user->nickname + " NAMES :Not enough parameters";
 			this->send_message(user->fd, error_msg);
 			return;
 		}
@@ -315,24 +315,24 @@ void Server::proccess_message(char *buffer, User *user){
 
 		if (!channel) {
 			// Canal não existe, retorna lista vazia
-			std::string end_names = "366 " + user->nickname + " " + channel_name + " :End of /NAMES list\r\n";
+			std::string end_names = "366 " + user->nickname + " " + channel_name + " :End of /NAMES list";
 			this->send_message(user->fd, end_names);
 			return;
 		}
 
 		// Send user list
 		std::string users_list = channel->getUsersListString();
-		std::string names_msg = "353 " + user->nickname + " = " + channel_name + " :" + users_list + "\r\n";
+		std::string names_msg = "353 " + user->nickname + " = " + channel_name + " :" + users_list;
 		this->send_message(user->fd, names_msg);
 
 		// Send end of names
-		std::string end_names = "366 " + user->nickname + " " + channel_name + " :End of /NAMES list\r\n";
+		std::string end_names = "366 " + user->nickname + " " + channel_name + " :End of /NAMES list";
 		this->send_message(user->fd, end_names);
 		return;
 	}
 	else if (msg.command == "MODE"){
 		if (msg.params.size() < 1) {
-			std::string error_msg = "461 " + user->nickname + " MODE :Not enough parameters\r\n";
+			std::string error_msg = "461 " + user->nickname + " MODE :Not enough parameters";
 			this->send_message(user->fd, error_msg);
 			return;
 		}
@@ -343,7 +343,7 @@ void Server::proccess_message(char *buffer, User *user){
 		if (target[0] == '#' || target[0] == '&') {
 			Channel* channel = this->get_channel(target);
 			if (!channel) {
-				std::string error_msg = "403 " + user->nickname + " " + target + " :No such channel\r\n";
+				std::string error_msg = "403 " + user->nickname + " " + target + " :No such channel";
 				this->send_message(user->fd, error_msg);
 				return;
 			}
@@ -356,7 +356,7 @@ void Server::proccess_message(char *buffer, User *user){
 				if (channel->isInviteOnly()) modes += "i";
 				if (channel->hasPassword()) modes += "k";
 
-				std::string mode_msg = "324 " + user->nickname + " " + target + " " + modes + "\r\n";
+				std::string mode_msg = "324 " + user->nickname + " " + target + " " + modes + "";
 				this->send_message(user->fd, mode_msg);
 				return;
 			}
@@ -394,7 +394,6 @@ void Server::proccess_message(char *buffer, User *user){
 			if (mode_change.find('k') != std::string::npos && adding && msg.params.size() >= 3) {
 				mode_msg += " " + msg.params[2];
 			}
-			mode_msg += "\r\n";
 
 			const std::vector<User*>& users = channel->getUsers();
 			for (std::vector<User*>::const_iterator it = users.begin(); it != users.end(); ++it) {
@@ -403,7 +402,7 @@ void Server::proccess_message(char *buffer, User *user){
 		}
 		return;
 	}
-	this->send_message(user->fd, "421 " + user->nickname + " " + msg.command + " :Unknown command\r\n");
+	this->send_message(user->fd, "421 " + user->nickname + " " + msg.command + " :Unknown command");
 }
 
 void Server::run(){
@@ -492,7 +491,8 @@ Channel* Server::create_channel(const std::string& channel_name, const std::stri
 	Channel* new_channel = new Channel(channel_name, password);
 	channels[channel_name] = new_channel;
 	return new_channel;
-}Channel* Server::get_channel(const std::string& channel_name) {
+}
+Channel* Server::get_channel(const std::string& channel_name) {
 	std::map<std::string, Channel*>::iterator it = channels.find(channel_name);
 	if (it != channels.end()) {
 		return it->second;
@@ -511,7 +511,7 @@ bool Server::join_channel(User* user, const std::string& channel_name) {
 	}
 
 	// Get or create channel
-	Channel* channel = get_channel(channel_name);
+	Channel* channel = get_channel(channel_name); // NOTE: aqui dava pra fazer channel[channel_name], n precisa iterar pelo mapa.
 	if (!channel) {
 		channel = create_channel(channel_name);
 	}
@@ -519,7 +519,7 @@ bool Server::join_channel(User* user, const std::string& channel_name) {
 	// Add user to channel
 	if (channel->addUser(user)) {
 		// Send JOIN message to all users in channel (including the one joining)
-		std::string join_msg = ":" + user->prefix + " JOIN " + channel_name + "\r\n";
+		std::string join_msg = ":" + user->prefix + " JOIN " + channel_name;
 		const std::vector<User*>& users = channel->getUsers();
 		for (std::vector<User*>::const_iterator it = users.begin(); it != users.end(); ++it) {
 			send_message((*it)->fd, join_msg);
@@ -527,11 +527,11 @@ bool Server::join_channel(User* user, const std::string& channel_name) {
 
 		// Send user list (names) to the user who joined
 		std::string users_list = channel->getUsersListString();
-		std::string names_msg = "353 " + user->nickname + " = " + channel_name + " :" + users_list + "\r\n";
+		std::string names_msg = "353 " + user->nickname + " = " + channel_name + " :" + users_list;
 		send_message(user->fd, names_msg);
 
 		// Send end of names
-		std::string end_names = "366 " + user->nickname + " " + channel_name + " :End of /NAMES list\r\n";
+		std::string end_names = "366 " + user->nickname + " " + channel_name + " :End of /NAMES list";
 		send_message(user->fd, end_names);
 
 		return true;
@@ -564,7 +564,7 @@ bool Server::join_channel(User* user, const std::string& channel_name, const std
 	// Add user to channel with password check
 	if (channel->addUser(user, password)) {
 		// Send JOIN message to all users in channel (including the one joining)
-		std::string join_msg = ":" + user->prefix + " JOIN " + channel_name + "\r\n";
+		std::string join_msg = ":" + user->prefix + " JOIN " + channel_name;
 		const std::vector<User*>& users = channel->getUsers();
 		for (std::vector<User*>::const_iterator it = users.begin(); it != users.end(); ++it) {
 			send_message((*it)->fd, join_msg);
@@ -572,11 +572,11 @@ bool Server::join_channel(User* user, const std::string& channel_name, const std
 
 		// Send user list (names) to the user who joined
 		std::string users_list = channel->getUsersListString();
-		std::string names_msg = "353 " + user->nickname + " = " + channel_name + " :" + users_list + "\r\n";
+		std::string names_msg = "353 " + user->nickname + " = " + channel_name + " :" + users_list;
 		send_message(user->fd, names_msg);
 
 		// Send end of names
-		std::string end_names = "366 " + user->nickname + " " + channel_name + " :End of /NAMES list\r\n";
+		std::string end_names = "366 " + user->nickname + " " + channel_name + " :End of /NAMES list";
 		send_message(user->fd, end_names);
 
 		return true;
@@ -596,7 +596,7 @@ bool Server::part_channel(User* user, const std::string& channel_name) {
 	}
 
 	// Send PART message to all users in channel
-	std::string part_msg = ":" + user->prefix + " PART " + channel_name + "\r\n";
+	std::string part_msg = ":" + user->prefix + " PART " + channel_name;
 	const std::vector<User*>& users = channel->getUsers();
 	for (std::vector<User*>::const_iterator it = users.begin(); it != users.end(); ++it) {
 		send_message((*it)->fd, part_msg);
