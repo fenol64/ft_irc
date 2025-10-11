@@ -33,6 +33,7 @@ public:
 	std::string password;
 	int port;
 	std::string port_str;
+	std::string hostname;
 	std::vector<pollfd> poll_fds;
 	struct pollfd server_pollfd;
 	std::map<int, User*> fd_users; // NOTE: map para achar usuários pelo socket fd deles

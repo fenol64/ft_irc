@@ -32,8 +32,12 @@
 #include <utility>
 #include <vector>
 
-Server::Server(std::string port, std::string password): password(password), port_str(port){
+Server::Server(std::string port, std::string password): password(password), port_str(port), hostname("localhost") {
 	this->port = std::atoi(port.c_str());
+	char hostname_buffer[256];
+    if (gethostname(hostname_buffer, sizeof(hostname_buffer)) == 0){
+        this->hostname = std::string(hostname_buffer);
+	}
 	this->command_manager = new CommandManager();
 };
 
@@ -46,6 +50,7 @@ Server& Server::operator=(Server &src){
 		this->password = src.password;
 		this->port = src.port;
 		this->port_str = src.port_str;
+		this->hostname = src.hostname;
 		this->poll_fds = src.poll_fds;
 		this->server_pollfd = src.server_pollfd;
 		this->fd_users = src.fd_users;
@@ -263,8 +268,7 @@ User* Server::get_user_by_nickname(std::string &nickname){
 }
 
 void Server::send_message(int target_fd, std::string message){
-	// TODO: substituir pelo addr do server
-	message = "<SERVER_HOST> " + message + "\r\n";
+	message = this->hostname + " " + message + "\r\n";
 	send(target_fd, message.c_str(), message.size(), 0);
 }
 
