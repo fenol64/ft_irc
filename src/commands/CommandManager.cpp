@@ -14,6 +14,18 @@ CommandManager::CommandManager() {
     initializeCommands();
 }
 
+CommandManager::CommandManager(const CommandManager& src) {
+	*this = src;
+}
+
+CommandManager& CommandManager::operator=(const CommandManager& src) {
+	if (this != &src) {
+		cleanup(); // VALIDAR
+		this->commands = src.commands;
+	}
+	return *this;
+}
+
 CommandManager::~CommandManager() {
     cleanup();
 }

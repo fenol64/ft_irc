@@ -14,6 +14,11 @@ class Logger {
 	private:
 	protected:
 	public:
+		Logger();
+		Logger(const Logger &src);
+		Logger& operator=(const Logger &src);
+		~Logger();
+		
 		template<typename T> static void log(const T &msg){
 			std::cout << msg << std::endl;
 		}

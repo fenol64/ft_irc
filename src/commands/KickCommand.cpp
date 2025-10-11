@@ -8,6 +8,16 @@
 KickCommand::KickCommand() {
 }
 
+KickCommand::KickCommand(const KickCommand& src): Command(src) {
+	*this = src;
+}
+
+KickCommand& KickCommand::operator=(const KickCommand& src) {
+	if (this != &src) {
+	}
+	return *this;
+}
+
 KickCommand::~KickCommand() {
 }
 

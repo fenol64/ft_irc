@@ -6,6 +6,8 @@
 class JoinCommand : public Command {
 public:
     JoinCommand();
+	JoinCommand(const JoinCommand& src);
+	JoinCommand& operator=(const JoinCommand& src);
     virtual ~JoinCommand();
 
     virtual void execute(Server* server, User* user, const Message& msg);

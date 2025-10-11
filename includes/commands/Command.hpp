@@ -12,7 +12,8 @@ class Command {
 public:
     Command();
     virtual ~Command();
-
+	Command(const Command& src);
+	Command& operator=(const Command& src);
     // Método virtual puro que cada comando deve implementar
     virtual void execute(Server* server, User* user, const Message& msg) = 0;
 

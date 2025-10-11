@@ -7,6 +7,17 @@
 PartCommand::PartCommand() {
 }
 
+PartCommand::PartCommand(const PartCommand& src): Command(src) {
+	*this = src;
+}
+
+PartCommand& PartCommand::operator=(const PartCommand& src) {
+	if (this != &src) {
+		(void)src;
+	}
+	return *this;
+}
+
 PartCommand::~PartCommand() {
 }
 

@@ -49,6 +49,26 @@ Server::Server(std::string port, std::string password): password(password), port
 	this->command_manager = new CommandManager();
 };
 
+Server::Server(Server &src){
+	*this = src;
+};
+
+Server& Server::operator=(Server &src){
+	if (this != &src){
+		this->password = src.password;
+		this->port = src.port;
+		this->port_str = src.port_str;
+		this->poll_fds = src.poll_fds;
+		this->server_pollfd = src.server_pollfd;
+		this->fd_users = src.fd_users;
+		this->nick_users = src.nick_users;
+		this->channels = src.channels;
+		this->command_manager = src.command_manager; // FIX: shallow copy?
+		this->sock = src.sock;
+	}
+	return *this;
+};
+
 Server::~Server(){
 	for (std::size_t i = 0; i < this->poll_fds.size(); ++i) {
 		close(this->poll_fds[i].fd);

@@ -6,6 +6,8 @@
 class PrivmsgCommand : public Command {
 public:
     PrivmsgCommand();
+	PrivmsgCommand(const PrivmsgCommand& src);
+	PrivmsgCommand& operator=(const PrivmsgCommand& src);
     virtual ~PrivmsgCommand();
 
     virtual void execute(Server* server, User* user, const Message& msg);

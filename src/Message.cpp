@@ -53,4 +53,19 @@ Message::Message(const std::string &raw) {
         }
     }
 }
+
+Message::Message(Message &src) {
+	*this = src;
+}
+
+Message &Message::operator = (Message &src) {
+	if (this != &src) {
+		this->prefix = src.prefix;
+		this->command = src.command;
+		this->params = src.params;
+	}
+	return *this;
+}
+
 Message::~Message(){};
+

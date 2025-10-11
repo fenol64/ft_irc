@@ -7,6 +7,17 @@
 JoinCommand::JoinCommand() {
 }
 
+JoinCommand::JoinCommand(const JoinCommand& src): Command(src) {
+	*this = src;
+}
+
+JoinCommand& JoinCommand::operator=(const JoinCommand& src) {
+	if (this != &src) {
+		(void)src;
+	}
+	return *this;
+}
+
 JoinCommand::~JoinCommand() {
 }
 

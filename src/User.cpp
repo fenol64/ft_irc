@@ -15,14 +15,26 @@ User::User(const User &src){
 	this->channels = src.channels;
 	this->nickname = src.nickname;
 	this->realname = src.realname;
+	this->prefix = src.prefix;
+	this->is_registered = src.is_registered;
+	this->ip_addr = src.ip_addr;
+	this->is_authenticated = src.is_authenticated;
+	this->fd = src.fd;
+	this->random_n = src.random_n;
 }
 User &User::operator=(const User &src){
 	Logger::warning("user = operator");
-	this->random_n = src.random_n;
-	this->username = src.username;
-	this->channels = src.channels;
 	this->nickname = src.nickname;
+	this->username = src.username;
 	this->realname = src.realname;
+	this->prefix = src.prefix;
+	this->is_registered = src.is_registered;
+	this->random_n = src.random_n;
+	this->ip_addr = src.ip_addr;
+	this->is_authenticated = src.is_authenticated;
+	this->fd = src.fd;
+	this->channels = src.channels;
+	this->random_n = src.random_n;
 	return *this;
 }
 User::~User(){

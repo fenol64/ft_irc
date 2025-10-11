@@ -7,6 +7,17 @@
 PrivmsgCommand::PrivmsgCommand() {
 }
 
+PrivmsgCommand::PrivmsgCommand(const PrivmsgCommand& src): Command(src) {
+	*this = src;
+}
+
+PrivmsgCommand& PrivmsgCommand::operator=(const PrivmsgCommand& src) {
+	if (this != &src) {
+		(void)src;
+	}
+	return *this;
+}
+
 PrivmsgCommand::~PrivmsgCommand() {
 }
 
