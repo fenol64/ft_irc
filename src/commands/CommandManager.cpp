@@ -21,7 +21,7 @@ CommandManager::CommandManager(const CommandManager& src) {
 
 CommandManager& CommandManager::operator=(const CommandManager& src) {
 	if (this != &src) {
-		cleanup(); // VALIDAR
+		cleanup();
 		this->commands = src.commands;
 	}
 	return *this;
