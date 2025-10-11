@@ -61,14 +61,10 @@ Server::~Server(){
 	for (std::size_t i = 0; i < this->poll_fds.size(); ++i) {
 		close(this->poll_fds[i].fd);
 	}
-
-	// Clean up channels
 	for (std::map<std::string, Channel*>::iterator it = channels.begin(); it != channels.end(); ++it) {
 		delete it->second;
 	}
 	channels.clear();
-
-	// Clean up command manager
 	delete command_manager;
 };
 
@@ -140,8 +136,71 @@ t_connection_info Server::accept_connection(){
 	return connection_info;
 }
 
+bool isValidMessage(const std::string &msg)
+{
+    if (msg.empty())
+        return false;
+    if (msg.size() > 510)
+        return false;
+
+    for (size_t i = 0; i < msg.size(); ++i)
+    {
+        if (msg[i] == '\0' || msg[i] == '\r' || msg[i] == '\n')
+            return false;
+    }
+    return true;
+}
+
+bool isValidNickname(const std::string &nick)
+{
+    if (nick.empty() || nick.size() > 9)
+        return false;
+
+    char c = nick[0];
+    if (!std::isalpha(c) &&
+        std::string("[]\\`^{}_").find(c) == std::string::npos)
+        return false;
+
+    for (size_t i = 1; i < nick.size(); ++i)
+    {
+        c = nick[i];
+        if (!std::isalnum(c) &&
+            std::string("[]\\`^{}_-").find(c) == std::string::npos)
+            return false;
+    }
+    return true;
+}
+
+bool isValidUsername(const std::string &user)
+{
+    if (user.empty() || user.size() > 10)
+        return false;
+
+    for (size_t i = 0; i < user.size(); ++i)
+    {
+        unsigned char c = user[i];
+        if (c == ' ' || c == '@' || c < 33 || c > 126)
+            return false;
+    }
+    return true;
+}
+
+bool isValidPassword(const std::string &pass)
+{
+    if (pass.empty())
+        return false;
+
+    for (size_t i = 0; i < pass.size(); ++i)
+    {
+        if (pass[i] == '\r' || pass[i] == '\n')
+            return false;
+    }
+    return true;
+}
+
+
+
 void Server::authenticate_user(char *buffer, User *user){
-	// TODO: refact to use Message class
 	std::vector<std::string> splited_buffer = split_by_whitespace(buffer);
 	if (splited_buffer[0] == "PASS"){
 		if (splited_buffer[1] != this->password){
@@ -153,7 +212,11 @@ void Server::authenticate_user(char *buffer, User *user){
 		return;
 	}
 	if (splited_buffer[0] == "NICK"){
-		//TODO: validate nickname characters
+		if (!isValidNickname(splited_buffer[1])) {
+			std::string msg = "Nickname with invalid characters";
+			this->send_message(user->fd, msg);
+			return;
+		}
 		std::map<int, User*>::iterator it;
 		for (it = this->fd_users.begin(); it != this->fd_users.end(); ++it) {
 			if(it->second->nickname == splited_buffer[1]){
@@ -166,7 +229,11 @@ void Server::authenticate_user(char *buffer, User *user){
 		return;
 	}
 	if (splited_buffer[0] == "USER"){
-		// TODO: validate user characters and existence
+		if (!isValidUsername(splited_buffer[1])) {
+			std::string msg = "Username with invalid characters";
+			this->send_message(user->fd, msg);
+			return;
+		}
 		std::string msg = "User registered.";
 		this->send_message(user->fd, msg);
 		this->nick_users[user->nickname] = user;
@@ -201,13 +268,15 @@ void Server::send_message(int target_fd, std::string message){
 	send(target_fd, message.c_str(), message.size(), 0);
 }
 
+
 void Server::proccess_message(char *buffer, User *user){
 	const std::string str_msg = std::string(buffer);
 	Message msg(str_msg);
-
-	// Tentar executar o comando usando o CommandManager
+	if (!isValidMessage(str_msg)) {
+		this->send_message(user->fd, "421 " + user->nickname + " " + msg.command + " :Invalid message");
+		return;
+	}
 	if (!command_manager->executeCommand(msg.command, this, user, msg)) {
-		// Comando não encontrado
 		this->send_message(user->fd, "421 " + user->nickname + " " + msg.command + " :Unknown command");
 	}
 }
@@ -216,7 +285,7 @@ void Server::run(){
 	char buffer[BUFFER_SIZE];
 
 	while (true){
-		int poll_count = poll(&this->poll_fds[0], this->poll_fds.size(), -1); // FIX: adicionar timeout?
+		int poll_count = poll(&this->poll_fds[0], this->poll_fds.size(), -1);
 		if (poll_count < 0) {
 			Logger::error("poll() failed");
 			break;
@@ -275,26 +344,21 @@ void Server::run(){
 	}
 }
 
-// Channel management methods
 Channel* Server::create_channel(const std::string& channel_name) {
-	// Check if channel already exists
 	if (channels.find(channel_name) != channels.end()) {
 		return channels[channel_name];
 	}
 
-	// Create new channel
 	Channel* new_channel = new Channel(channel_name);
 	channels[channel_name] = new_channel;
 	return new_channel;
 }
 
 Channel* Server::create_channel(const std::string& channel_name, const std::string& password) {
-	// Check if channel already exists
 	if (channels.find(channel_name) != channels.end()) {
 		return channels[channel_name];
 	}
 
-	// Create new channel with password
 	Channel* new_channel = new Channel(channel_name, password);
 	channels[channel_name] = new_channel;
 	return new_channel;
@@ -312,33 +376,27 @@ bool Server::join_channel(User* user, const std::string& channel_name) {
 		return false;
 	}
 
-	// Channel names must start with # or &
 	if (channel_name.empty() || (channel_name[0] != '#' && channel_name[0] != '&')) {
 		return false;
 	}
 
-	// Get or create channel
-	Channel* channel = get_channel(channel_name); // NOTE: aqui dava pra fazer channel[channel_name], n precisa iterar pelo mapa.
+	Channel* channel = get_channel(channel_name);
 	if (!channel) {
 		channel = create_channel(channel_name);
-		channel->addOperator(user); // O primeiro a criar o canal vira operador
+		channel->addOperator(user);
 	}
 
-	// Add user to channel
 	if (channel->addUser(user)) {
-		// Send JOIN message to all users in channel (including the one joining)
 		std::string join_msg = ":" + user->prefix + " JOIN " + channel_name;
 		const std::vector<User*>& users = channel->getUsers();
 		for (std::vector<User*>::const_iterator it = users.begin(); it != users.end(); ++it) {
 			send_message((*it)->fd, join_msg);
 		}
 
-		// Send user list (names) to the user who joined
 		std::string users_list = channel->getUsersListString();
 		std::string names_msg = "353 " + user->nickname + " = " + channel_name + " :" + users_list;
 		send_message(user->fd, names_msg);
 
-		// Send end of names
 		std::string end_names = "366 " + user->nickname + " " + channel_name + " :End of /NAMES list";
 		send_message(user->fd, end_names);
 
@@ -353,38 +411,31 @@ bool Server::join_channel(User* user, const std::string& channel_name, const std
 		return false;
 	}
 
-	// Channel names must start with # or &
 	if (channel_name.empty() || (channel_name[0] != '#' && channel_name[0] != '&')) {
 		return false;
 	}
 
-	// Get or create channel
 	Channel* channel = get_channel(channel_name);
 	if (!channel) {
-		// Se uma senha foi fornecida, criar canal com senha
 		if (!password.empty()) {
 			channel = create_channel(channel_name, password);
 		} else {
 			channel = create_channel(channel_name);
 		}
-		channel->addOperator(user); // O primeiro a criar o canal vira operador
+		channel->addOperator(user);
 	}
 
-	// Add user to channel with password check
 	if (channel->addUser(user, password)) {
-		// Send JOIN message to all users in channel (including the one joining)
 		std::string join_msg = ":" + user->prefix + " JOIN " + channel_name;
 		const std::vector<User*>& users = channel->getUsers();
 		for (std::vector<User*>::const_iterator it = users.begin(); it != users.end(); ++it) {
 			send_message((*it)->fd, join_msg);
 		}
 
-		// Send user list (names) to the user who joined
 		std::string users_list = channel->getUsersListString();
 		std::string names_msg = "353 " + user->nickname + " = " + channel_name + " :" + users_list;
 		send_message(user->fd, names_msg);
 
-		// Send end of names
 		std::string end_names = "366 " + user->nickname + " " + channel_name + " :End of /NAMES list";
 		send_message(user->fd, end_names);
 
@@ -404,17 +455,14 @@ bool Server::part_channel(User* user, const std::string& channel_name) {
 		return false;
 	}
 
-	// Send PART message to all users in channel
 	std::string part_msg = ":" + user->prefix + " PART " + channel_name;
 	const std::vector<User*>& users = channel->getUsers();
 	for (std::vector<User*>::const_iterator it = users.begin(); it != users.end(); ++it) {
 		send_message((*it)->fd, part_msg);
 	}
 
-	// Remove user from channel
 	channel->removeUser(user);
 
-	// If channel is empty, delete it
 	if (channel->isEmpty()) {
 		channels.erase(channel_name);
 		delete channel;
