@@ -49,6 +49,7 @@ public:
 	User *get_user_by_nickname(std::string &nickname);
 	User *get_user_by_fd(int fd);
 	void send_message(int target_fd, std::string message);
+	void disconnect_client(pollfd current_pollfd);
 
 	// Channel management
 	Channel* create_channel(const std::string& channel_name);

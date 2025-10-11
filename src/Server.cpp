@@ -56,7 +56,7 @@ Server& Server::operator=(Server &src){
 		this->fd_users = src.fd_users;
 		this->nick_users = src.nick_users;
 		this->channels = src.channels;
-		this->command_manager = src.command_manager; // FIX: shallow copy?
+		this->command_manager = src.command_manager;
 		this->sock = src.sock;
 	}
 	return *this;
@@ -285,6 +285,20 @@ void Server::proccess_message(char *buffer, User *user){
 	}
 }
 
+void Server::disconnect_client(pollfd current_pollfd){
+	Logger::warning("client disconnected: fd " + numToString(current_pollfd.fd));
+	if (this->fd_users.find(current_pollfd.fd) != this->fd_users.end()){
+		User *current_user = get_user_by_fd(current_pollfd.fd);
+		if (current_user){
+			std::string current_nickname = current_user->nickname;
+			delete current_user;
+			current_user = NULL;
+			this->fd_users.erase(current_pollfd.fd);
+			this->nick_users.erase(current_nickname);
+		}
+	}
+	close(current_pollfd.fd);
+}
 void Server::run(){
 	char buffer[BUFFER_SIZE];
 
@@ -296,7 +310,7 @@ void Server::run(){
 		}
 		for (std::size_t i = 0; i < this->poll_fds.size(); i++){
 			pollfd current_pollfd = this->poll_fds[i];
-			if (current_pollfd.revents & POLLIN) { // TODO: tem um tal de POLLHUP tambem que temos que
+			if (current_pollfd.revents & POLLIN) {
 				if (current_pollfd.fd == this->sock){
 					t_connection_info connection_info = this->accept_connection();
 					if (connection_info.fd < 0){
@@ -308,29 +322,20 @@ void Server::run(){
 					new_user->ip_addr = connection_info.ip_addr;
                     std::cout << "New connection from " << new_user->ip_addr << " on socket " << new_user->fd << std::endl;
 					this->fd_users.insert(std::make_pair(connection_info.fd, new_user));
-				} else {
+				} 
+				if (current_pollfd.revents & POLLHUP) {
+					this->disconnect_client(current_pollfd);
+					this->poll_fds.erase(this->poll_fds.begin() + i);
+					--i;
+				}
+				else {
 					std::memset(buffer, 0, BUFFER_SIZE);
 					int bytes_recv = recv(current_pollfd.fd, buffer, BUFFER_SIZE - 1, 0);
 					if (bytes_recv < 0){
 						Logger::warning("continued on recv");
-						continue;
-						// FIX: acho que isso ta errado, mas pelo que entendi do subject a gnt n
-						// pode usar o errno, n ta nem na lista de coisas permitidas (na webserv tava só
-						// que tinha uma regra de quando não pode usar). Mas se puder o ideal aqui é checar
-						// por EAGAIN ou EWOULDBLOCK
+						continue; // TODO: checar se na ficha tem algo que caia aqui e de problema.
 					} else if (bytes_recv == 0){
-						Logger::warning("client disconnected: fd " + numToString(current_pollfd.fd));
-						if (this->fd_users.find(current_pollfd.fd) != this->fd_users.end()){
-							User *current_user = get_user_by_fd(current_pollfd.fd);
-							if (current_user){
-								std::string current_nickname = current_user->nickname;
-								delete current_user;
-								current_user = NULL;
-								this->fd_users.erase(current_pollfd.fd);
-								this->nick_users.erase(current_nickname);
-							}
-						}
-						close(current_pollfd.fd);
+						this->disconnect_client(current_pollfd);
 						this->poll_fds.erase(this->poll_fds.begin() + i);
 						--i;
 					} else {
