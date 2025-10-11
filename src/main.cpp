@@ -25,7 +25,7 @@ bool validate_argv(char *argv[]){
 }
 
 int main(int argc, char *argv[]) {
-	
+
 	if (argc != 3){
 		Logger::panic(std::string(argv[0]) + " expected 3 arguments, got " + numToString(argc), 1);
 	}

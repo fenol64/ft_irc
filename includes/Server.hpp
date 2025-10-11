@@ -5,6 +5,7 @@
 #include <string>
 #include "User.hpp"
 #include "Channel.hpp"
+#include "commands/CommandManager.hpp"
 #include <vector>
 #include <string>
 #include <cstring>
@@ -37,6 +38,7 @@ public:
 	std::map<int, User*> fd_users; // NOTE: map para achar usuários pelo socket fd deles
 	std::map<std::string, User*> nick_users; // NOTE: map para achar usuários pelo nick deles
 	std::map<std::string, Channel*> channels; // NOTE: map para achar canais pelo nome
+	CommandManager* command_manager;
 	int sock;
 	void init();
 	t_connection_info accept_connection();

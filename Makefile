@@ -3,7 +3,7 @@ SRC = $(shell find src -name "*.cpp")
 OBJ = $(SRC:.cpp=.o)
 
 CC = c++
-DEV_FLAGS = -Wall -Wextra -std=c++98 -g
+DEV_FLAGS = -Wall -Wextra -std=c++98 -g -Iincludes
 PORT = 8080
 PASS = pass
 FLAGS = $(DEV_FLAGS) -Werror -g

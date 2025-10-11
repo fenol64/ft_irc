@@ -2,7 +2,7 @@
 #include "Logger.hpp"
 #include "utils.hpp"
 #include <sys/socket.h>
-      
+
 User::User(){
 	Logger::warning("user default constructor");
 	this->is_authenticated = false;
