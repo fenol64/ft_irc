@@ -31,18 +31,6 @@
 #include <fcntl.h>
 #include <utility>
 #include <vector>
-// TODO:
-// # Geral
-// - resolver os FIX/TODO que anotei pela codebase
-// - colocar todas as classes em forma ortodoxa canonica
-// - subject menciona que temos que lidar com mensgens tipo "com^Dman^Dd".  "In order to process a command, you have to first aggregate the received packets in order to rebuild it." não entendi qual o problema do servider de receber uma mensagem assim, mas blz
-// # Channels
-// - classes de channels
-// - comandos de channels
-// - broadcast de mensagens em channels
-// # Operators
-// - classes de operators
-// - comandos de operators
 
 Server::Server(std::string port, std::string password): password(password), port_str(port){
 	this->port = std::atoi(port.c_str());

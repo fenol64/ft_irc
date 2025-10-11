@@ -6,6 +6,7 @@
 #include "commands/ModeCommand.hpp"
 #include "commands/KickCommand.hpp"
 #include "commands/InviteCommand.hpp"
+#include "commands/TopicCommand.hpp"
 #include "Server.hpp"
 #include "User.hpp"
 #include "Message.hpp"
@@ -38,6 +39,7 @@ void CommandManager::initializeCommands() {
     registerCommand(new ModeCommand());
     registerCommand(new KickCommand());
     registerCommand(new InviteCommand());
+    registerCommand(new TopicCommand());
 }
 
 void CommandManager::registerCommand(Command* command) {
