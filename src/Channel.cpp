@@ -112,9 +112,19 @@ bool Channel::addUser(User* user, const std::string& provided_password) {
         return false;
     }
 
+    // Verificar se o canal é somente convite e se o usuário foi convidado
+    if (invite_only && !isInvited(user)) {
+        return false;
+    }
+
     users.push_back(user);
     nick_to_user[user->nickname] = user;
     user->joinChannel(name);
+
+    // Remover o usuário da lista de convidados quando ele entrar
+    if (isInvited(user)) {
+        removeInvite(user);
+    }
 
     return true;
 }bool Channel::removeUser(User* user) {
@@ -270,4 +280,38 @@ bool Channel::isOperator(User* user) const {
         return false;
     }
     return operators.find(user->nickname) != operators.end();
+}
+
+// Invite management
+void Channel::addInvite(User* user) {
+    if (!user || isInvited(user)) {
+        return;
+    }
+    invited_users.push_back(user);
+}
+
+void Channel::removeInvite(User* user) {
+    if (!user) {
+        return;
+    }
+
+    for (std::vector<User*>::iterator it = invited_users.begin(); it != invited_users.end(); ++it) {
+        if (*it == user) {
+            invited_users.erase(it);
+            break;
+        }
+    }
+}
+
+bool Channel::isInvited(User* user) const {
+    if (!user) {
+        return false;
+    }
+
+    for (std::vector<User*>::const_iterator it = invited_users.begin(); it != invited_users.end(); ++it) {
+        if (*it == user) {
+            return true;
+        }
+    }
+    return false;
 }
