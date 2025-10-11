@@ -56,6 +56,7 @@ public:
 	bool join_channel(User* user, const std::string& channel_name);
 	bool join_channel(User* user, const std::string& channel_name, const std::string& password);
 	bool part_channel(User* user, const std::string& channel_name);
+	void remove_empty_channel(const std::string& channel_name);
 
 };
 #endif

@@ -4,6 +4,7 @@
 #include "commands/PrivmsgCommand.hpp"
 #include "commands/NamesCommand.hpp"
 #include "commands/ModeCommand.hpp"
+#include "commands/KickCommand.hpp"
 #include "Server.hpp"
 #include "User.hpp"
 #include "Message.hpp"
@@ -22,6 +23,7 @@ void CommandManager::initializeCommands() {
     registerCommand(new PrivmsgCommand());
     registerCommand(new NamesCommand());
     registerCommand(new ModeCommand());
+    registerCommand(new KickCommand());
 }
 
 void CommandManager::registerCommand(Command* command) {

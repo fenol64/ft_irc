@@ -414,3 +414,11 @@ bool Server::part_channel(User* user, const std::string& channel_name) {
 
 	return true;
 }
+
+void Server::remove_empty_channel(const std::string& channel_name) {
+	Channel* channel = get_channel(channel_name);
+	if (channel && channel->isEmpty()) {
+		channels.erase(channel_name);
+		delete channel;
+	}
+}
