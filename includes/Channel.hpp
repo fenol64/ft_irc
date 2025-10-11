@@ -12,6 +12,7 @@ private:
     std::vector<User*> users;
     std::map<std::string, User*> nick_to_user;
     std::map<std::string, User*> operators;
+    std::vector<User*> invited_users; // Lista de usuários convidados
     std::string password;  // Senha do canal (vazia se não tiver senha)
     bool is_private;       // Canal privado (modo +p)
     bool is_secret;        // Canal secreto (modo +s)
@@ -55,6 +56,11 @@ public:
     bool removeOperator(User* user);
     bool isOperator(User* user) const;
 
+    // Invite management
+    void addInvite(User* user);
+    void removeInvite(User* user);
+    bool isInvited(User* user) const;
+
     // Channel settings
     void setPassword(const std::string& new_password);
     void removePassword();
@@ -66,7 +72,7 @@ public:
     void setUserLimit(size_t limit);
     void removeUserLimit();
     void setTopic(const std::string& new_topic);
-    
+
     // Helper methods for mode checks
     bool canJoin() const; // Check if channel is full
     bool canSetTopic(User* user) const; // Check if user can set topic
