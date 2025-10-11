@@ -12,9 +12,8 @@ LINKS =
 all: $(NAME)
 
 $(NAME): $(OBJ)
-	echo "SRC $(SRC)"
-	echo "OBJ $(OBJ)"
 	$(CC) $(DEV_FLAGS) $(OBJ) $(LINKS) -o $(NAME)
+	make clean
 
 .cpp.o: $(SRC)
 	$(CC) $(DEV_FLAGS) -c $< -o $@
