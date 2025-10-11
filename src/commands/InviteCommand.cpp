@@ -8,6 +8,17 @@
 InviteCommand::InviteCommand() {
 }
 
+InviteCommand::InviteCommand(const InviteCommand& src): Command(src) {
+	*this = src;
+}
+
+InviteCommand& InviteCommand::operator=(const InviteCommand& src) {
+	if (this != &src) {
+		(void)src;
+	}
+	return *this;
+}
+
 InviteCommand::~InviteCommand() {
 }
 

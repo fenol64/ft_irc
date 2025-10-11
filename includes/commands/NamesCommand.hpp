@@ -6,6 +6,8 @@
 class NamesCommand : public Command {
 public:
     NamesCommand();
+	NamesCommand(const NamesCommand& src);
+	NamesCommand& operator=(const NamesCommand& src);
     virtual ~NamesCommand();
 
     virtual void execute(Server* server, User* user, const Message& msg);

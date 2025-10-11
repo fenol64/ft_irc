@@ -8,6 +8,8 @@ class Channel;
 class TopicCommand : public Command {
 public:
     TopicCommand();
+	TopicCommand(const TopicCommand& src);
+	TopicCommand& operator=(const TopicCommand& src);
     virtual ~TopicCommand();
 
     virtual void execute(Server* server, User* user, const Message& msg);

@@ -9,6 +9,8 @@ class Channel;
 class ModeCommand : public Command {
 public:
     ModeCommand();
+	ModeCommand(const ModeCommand& src);
+	ModeCommand& operator=(const ModeCommand& src);
     virtual ~ModeCommand();
 
     virtual void execute(Server* server, User* user, const Message& msg);

@@ -9,6 +9,17 @@
 ModeCommand::ModeCommand() {
 }
 
+ModeCommand::ModeCommand(const ModeCommand& src): Command(src) {
+	*this = src;
+}
+
+ModeCommand& ModeCommand::operator=(const ModeCommand& src) {
+	if (this != &src) {
+		(void)src;
+	}
+	return *this;
+}
+
 ModeCommand::~ModeCommand() {
 }
 

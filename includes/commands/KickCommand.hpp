@@ -6,6 +6,8 @@
 class KickCommand : public Command {
 public:
     KickCommand();
+	KickCommand(const KickCommand& src);
+	KickCommand& operator=(const KickCommand& src);
     virtual ~KickCommand();
 
     virtual void execute(Server* server, User* user, const Message& msg);

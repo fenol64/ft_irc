@@ -7,6 +7,17 @@
 TopicCommand::TopicCommand() {
 }
 
+TopicCommand::TopicCommand(const TopicCommand& src): Command(src) {
+	*this = src;
+}
+
+TopicCommand& TopicCommand::operator=(const TopicCommand& src) {
+	if (this != &src) {
+		(void)src;
+	}
+	return *this;
+}
+
 TopicCommand::~TopicCommand() {
 }
 

@@ -7,6 +7,17 @@
 NamesCommand::NamesCommand() {
 }
 
+NamesCommand::NamesCommand(const NamesCommand& src): Command(src) {
+	*this = src;
+}
+
+NamesCommand& NamesCommand::operator=(const NamesCommand& src) {
+	if (this != &src) {
+		(void)src;
+	}
+	return *this;
+}
+
 NamesCommand::~NamesCommand() {
 }
 

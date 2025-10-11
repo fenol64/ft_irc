@@ -5,6 +5,17 @@
 Command::Command() {
 }
 
+Command::Command(const Command& src) {
+	*this = src;
+}
+
+Command& Command::operator=(const Command& src) {
+	if (this != &src) {
+		(void)src;
+	}
+	return *this;
+}
+
 Command::~Command() {
 }
 

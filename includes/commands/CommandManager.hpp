@@ -16,6 +16,8 @@ private:
 public:
     CommandManager();
     ~CommandManager();
+	CommandManager(const CommandManager& src);
+	CommandManager& operator=(const CommandManager& src);
 
     // Registra um comando
     void registerCommand(Command* command);
