@@ -143,15 +143,32 @@ t_connection_info Server::accept_connection(){
 
 bool isValidMessage(const std::string &msg)
 {
-    if (msg.empty())
+	// Log error for each false case
+    if (msg.empty()) {
+        Logger::error("Empty message");
         return false;
-    if (msg.size() > 510)
+    }
+    if (msg.size() > 512) { // IRC messages can be up to 512 bytes including CRLF
+        Logger::error("Message too long");
         return false;
+    }
 
-    for (size_t i = 0; i < msg.size(); ++i)
+    // Check for null characters, but allow CRLF at the end (standard IRC message termination)
+    std::string trimmed = msg;
+    while (!trimmed.empty() && (trimmed[trimmed.size()-1] == '\r' || trimmed[trimmed.size()-1] == '\n')) {
+        trimmed.erase(trimmed.size()-1);
+    }
+    
+    for (size_t i = 0; i < trimmed.size(); ++i)
     {
-        if (msg[i] == '\0' || msg[i] == '\r' || msg[i] == '\n')
+        if (trimmed[i] == '\0') {
+            Logger::error("Invalid character in message (null byte)");
             return false;
+        }
+        if (trimmed[i] == '\r' || trimmed[i] == '\n') {
+            Logger::error("Invalid character in message (CRLF in middle of message)");
+            return false;
+        }
     }
     return true;
 }
@@ -206,41 +223,50 @@ bool isValidPassword(const std::string &pass)
 
 
 void Server::authenticate_user(char *buffer, User *user){
-	std::vector<std::string> splited_buffer = split_by_whitespace(buffer);
-	if (splited_buffer[0] == "PASS"){
-		if (splited_buffer[1] != this->password){
-			std::string msg = "Invalid password";
-			this->send_message(user->fd, msg);
+	const std::string str_msg = std::string(buffer);
+	Message msg(str_msg);
+	
+	// Validate the message command after parsing (Message class trims CRLF)
+	if (msg.command.empty()) {
+		this->send_message(user->fd, "421 " + user->nickname + " :Invalid message - no command");
+		return;
+	}
+	
+	if (msg.command == "PASS"){
+		if (msg.params.empty() || msg.params[0] != this->password){
+			std::string response = "Invalid password";
+			this->send_message(user->fd, response);
 			return;
 		}
 		user->is_authenticated = true;
 		return;
 	}
-	if (splited_buffer[0] == "NICK"){
-		if (!isValidNickname(splited_buffer[1])) {
-			std::string msg = "Nickname with invalid characters";
-			this->send_message(user->fd, msg);
+	if (msg.command == "NICK"){
+		if (msg.params.empty() || !isValidNickname(msg.params[0])) {
+			std::string response = "Nickname with invalid characters";
+			this->send_message(user->fd, response);
 			return;
 		}
 		std::map<int, User*>::iterator it;
 		for (it = this->fd_users.begin(); it != this->fd_users.end(); ++it) {
-			if(it->second->nickname == splited_buffer[1]){
-				std::string msg = "Nickname " + splited_buffer[1] + " is already in use";
-				this->send_message(user->fd, msg);
+			if(it->second->nickname == msg.params[0]){
+				std::string response = "Nickname " + msg.params[0] + " is already in use";
+				this->send_message(user->fd, response);
 				return;
 			}
 		}
-		user->nickname = splited_buffer[1];
+		user->nickname = msg.params[0];
 		return;
 	}
-	if (splited_buffer[0] == "USER"){
-		if (!isValidUsername(splited_buffer[1])) {
-			std::string msg = "Username with invalid characters";
-			this->send_message(user->fd, msg);
+	if (msg.command == "USER"){
+		if (msg.params.empty() || !isValidUsername(msg.params[0])) {
+			std::string response = "Username with invalid characters";
+			this->send_message(user->fd, response);
 			return;
 		}
-		std::string msg = "User registered.";
-		this->send_message(user->fd, msg);
+		user->username = msg.params[0];
+		std::string response = "User registered.";
+		this->send_message(user->fd, response);
 		this->nick_users[user->nickname] = user;
 		user->prefix = user->nickname + "!" + user->username + "@" + user->ip_addr;
 		user->is_registered = true;
