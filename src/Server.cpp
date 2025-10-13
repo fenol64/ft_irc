@@ -324,9 +324,10 @@ void Server::run(){
 					this->fd_users.insert(std::make_pair(connection_info.fd, new_user));
 				} 
 				if (current_pollfd.revents & POLLHUP) {
-					this->disconnect_client(current_pollfd);
-					this->poll_fds.erase(this->poll_fds.begin() + i);
-					--i;
+					Logger::warning("client disconnected (POLLHUP): fd " + numToString(current_pollfd.fd));
+					// this->disconnect_client(current_pollfd);
+					// this->poll_fds.erase(this->poll_fds.begin() + i);
+					// --i;
 				}
 				else {
 					std::memset(buffer, 0, BUFFER_SIZE);
