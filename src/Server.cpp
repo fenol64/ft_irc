@@ -239,9 +239,8 @@ void Server::authenticate_user(char *buffer, User *user){
 			return;
 		}
 		user->is_authenticated = true;
-		return;
 	}
-	if (msg.command == "NICK"){
+	else if (msg.command == "NICK"){
 		if (msg.params.empty() || !isValidNickname(msg.params[0])) {
 			std::string response = "Nickname with invalid characters";
 			this->send_message(user->fd, response);
@@ -256,15 +255,16 @@ void Server::authenticate_user(char *buffer, User *user){
 			}
 		}
 		user->nickname = msg.params[0];
-		return;
 	}
-	if (msg.command == "USER"){
+	else if (msg.command == "USER"){
 		if (msg.params.empty() || !isValidUsername(msg.params[0])) {
 			std::string response = "Username with invalid characters";
 			this->send_message(user->fd, response);
 			return;
 		}
 		user->username = msg.params[0];
+	}
+	if (user->is_authenticated && !user->nickname.empty() && !user->username.empty()){
 		std::string response = "User registered.";
 		this->send_message(user->fd, response);
 		this->nick_users[user->nickname] = user;
@@ -272,7 +272,6 @@ void Server::authenticate_user(char *buffer, User *user){
 		user->is_registered = true;
 		return;
 	}
-	this->send_message(user->fd, "You have not registered");
 }
 
 User* Server::get_user_by_fd(int fd){
