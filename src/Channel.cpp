@@ -85,6 +85,10 @@ bool Channel::addUser(User* user) {
         return false;
     }
 
+    if (invite_only && !isInvited(user)) {
+        return false;
+    }
+
     // Se o canal tem senha, usar o método com senha (senha vazia)
     if (hasPassword()) {
         return addUser(user, "");
