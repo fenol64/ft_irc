@@ -27,12 +27,15 @@ bool validate_argv(char *argv[]){
 int main(int argc, char *argv[]) {
 
 	if (argc != 3){
-		Logger::panic(std::string(argv[0]) + " expected 3 arguments, got " + numToString(argc), 1);
+		Logger::error(std::string(argv[0]) + " expected 3 arguments, got " + numToString(argc));
+		return 1;
 	}
 	if (!validate_argv(argv)){
 		exit(1);
 	}
 	Server server(argv[1], argv[2]);
-	server.init();
+	if (server.init()){
+		return 1;
+	};
 	server.run();
 }

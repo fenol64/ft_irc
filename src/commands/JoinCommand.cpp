@@ -49,7 +49,7 @@ void JoinCommand::execute(Server* server, User* user, const Message& msg) {
         return;
     }
     // checar se canal esta em invite only mode
-    Channel* channel = server->get_channel(channel_name);
+    // Channel* channel = server->get_channel(channel_name);
 
     bool join_success = false;
     if (password.empty()) {

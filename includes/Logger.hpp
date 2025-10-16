@@ -32,9 +32,5 @@ class Logger {
 		template<typename T> static void success(const T &msg){
 			std::cout << GREEN << "[SUCCESS] " << msg << RESET << std::endl;
 		}
-		template<typename T> static void panic(const T &msg, int status){ 
-			std::cerr << RED << "[PANIC] " << msg << RESET << std::endl;
-			exit(status);
-		}
 };
 

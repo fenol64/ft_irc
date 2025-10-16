@@ -82,16 +82,18 @@ int setNonBlocking(int fd){
 	return 0;
 }
 
-void Server::init(){
+int Server::init(){
 	this->sock = socket(AF_INET, SOCK_STREAM, 0);
 	if (this->sock == -1){
-		Logger::panic("socket() failed", 1);
+		Logger::error("socket() failed");
+		return 1;
 	}
 
 	int n = 1;
 	if (setsockopt(this->sock, SOL_SOCKET, SO_REUSEADDR, &n, sizeof(n)) == -1){
 		close(this->sock);
-		Logger::panic("setsockopt() failed", 1);
+		Logger::error("setsockopt() failed");
+		return 1;
 	}
 	fcntl(this->sock, F_SETFL, O_NONBLOCK);
 
@@ -103,12 +105,14 @@ void Server::init(){
 
 	if (bind(this->sock, (struct sockaddr*)&addr, sizeof(addr)) == -1) {
 		close(this->sock);
-		Logger::panic("bind() failed: ", 1);
+		Logger::error("bind() failed: ");
+		return 1;
 	}
 
 	if (listen(this->sock, SOMAXCONN) == -1) {
 		close(this->sock);
-		Logger::panic("listen() failed: ", 1);
+		Logger::error("listen() failed: ");
+		return 1;
 	}
 
 	pollfd poll_fd;
@@ -116,6 +120,7 @@ void Server::init(){
 	poll_fd.events = POLLIN;
 	this->poll_fds.push_back(poll_fd);
 	Logger::info("Server listening at :" + numToString(this->port));
+	return 0;
 }
 
 t_connection_info Server::accept_connection(){

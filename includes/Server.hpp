@@ -41,7 +41,7 @@ public:
 	std::map<std::string, Channel*> channels; // NOTE: map para achar canais pelo nome
 	CommandManager* command_manager;
 	int sock;
-	void init();
+	int init();
 	t_connection_info accept_connection();
 	void authenticate_user(char *buffer, User *user);
 	void proccess_message(char *buffer, User *user);
