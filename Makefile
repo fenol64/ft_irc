@@ -12,7 +12,7 @@ LINKS =
 all: $(NAME)
 
 $(NAME): $(OBJ)
-	$(CC) $(DEV_FLAGS) $(OBJ) $(LINKS) -o $(NAME)
+	$(CC) $(FLAGS) $(OBJ) $(LINKS) -o $(NAME)
 	make clean
 
 .cpp.o: $(SRC)
