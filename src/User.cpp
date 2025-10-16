@@ -4,12 +4,10 @@
 #include <sys/socket.h>
 
 User::User(){
-	Logger::warning("user default constructor");
 	this->is_authenticated = false;
 	this->is_registered = false;
 };
 User::User(const User &src){
-	Logger::warning("user copy constructor");
 	this->random_n = src.random_n;
 	this->username = src.username;
 	this->channels = src.channels;
@@ -23,7 +21,6 @@ User::User(const User &src){
 	this->random_n = src.random_n;
 }
 User &User::operator=(const User &src){
-	Logger::warning("user = operator");
 	this->nickname = src.nickname;
 	this->username = src.username;
 	this->realname = src.realname;
@@ -38,7 +35,6 @@ User &User::operator=(const User &src){
 	return *this;
 }
 User::~User(){
-	Logger::warning("user destructor");
 };
 
 

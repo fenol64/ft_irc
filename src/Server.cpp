@@ -344,7 +344,6 @@ void Server::run(){
 				if (current_pollfd.fd == this->sock){
 					t_connection_info connection_info = this->accept_connection();
 					if (connection_info.fd < 0){
-						Logger::warning("continued on accept_connection");
 						continue;
 					}
 					User *new_user = new User;
@@ -353,18 +352,11 @@ void Server::run(){
                     std::cout << "New connection from " << new_user->ip_addr << " on socket " << new_user->fd << std::endl;
 					this->fd_users.insert(std::make_pair(connection_info.fd, new_user));
 				} 
-				if (current_pollfd.revents & POLLHUP) {
-					Logger::warning("client disconnected (POLLHUP): fd " + numToString(current_pollfd.fd));
-					// this->disconnect_client(current_pollfd);
-					// this->poll_fds.erase(this->poll_fds.begin() + i);
-					// --i;
-				}
 				else {
 					std::memset(buffer, 0, BUFFER_SIZE);
 					int bytes_recv = recv(current_pollfd.fd, buffer, BUFFER_SIZE - 1, 0);
 					if (bytes_recv < 0){
-						Logger::warning("continued on recv");
-						continue; // TODO: checar se na ficha tem algo que caia aqui e de problema.
+						continue;
 					} else if (bytes_recv == 0){
 						this->disconnect_client(current_pollfd);
 						this->poll_fds.erase(this->poll_fds.begin() + i);
