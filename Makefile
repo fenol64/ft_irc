@@ -16,7 +16,7 @@ $(NAME): $(OBJ)
 	make clean
 
 .cpp.o: $(SRC)
-	$(CC) $(DEV_FLAGS) -c $< -o $@
+	$(CC) $(FLAGS) -c $< -o $@
 
 clean:
 	rm -f $(OBJ)
